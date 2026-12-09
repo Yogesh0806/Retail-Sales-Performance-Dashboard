@@ -1,142 +1,168 @@
-# Retail Sales Performance Dashboard
+# RetailPulse — Retail Intelligence & Performance Analytics
 
-## Project Overview
-A one-page interactive Power BI dashboard for analyzing retail sales performance across regions, products, customers, stores, payment methods, and salespeople. The design will follow the supplied reference dashboard: a blue filter sidebar, KPI cards across the top, a central sales trend, regional sales, and three bottom visuals.
+An interactive, single-page Power BI dashboard built to explore retail sales, profitability, regional performance, product contribution, payment preferences, and salesperson results.
 
-> **Dataset note:** This project uses synthetic practice data. It is not real company data.
+> **Data disclaimer:** This project uses synthetic practice data created for portfolio and learning purposes. It does not represent an actual retailer or real customer transactions.
+
+## Dashboard Preview
+
+![RetailPulse dashboard preview](preview/Retail.png)
+
+**Dashboard file:** [`dashboard/RetailPulse.pbix`](dashboard/RetailPulse.pbix)
+
+## Business Objective
+
+RetailPulse brings key retail performance indicators into one report so that users can quickly assess business performance and investigate results through interactive filters.
+
+The dashboard is designed to answer questions such as:
+
+- What are the overall revenue, profit, profit margin, order count, and average order value?
+- How does sales performance change over time?
+- Which regions and products contribute the most revenue?
+- How is revenue distributed across payment methods?
+- How do salespeople compare in terms of sales, profit, order volume, and margin?
+- How do these results change when users filter by date, city, region, product category, or customer type?
+
+## Actual Dashboard Output
+
+The completed report contains the following headline results from the full dataset:
+
+| KPI | Result |
+|---|---:|
+| Total Sales | **$9,730,847.75** |
+| Total Profit | **$2,004,099** |
+| Profit Margin | **20.60%** |
+| Total Orders | **10,000** |
+| Average Order Value | **$973.08** |
+
+*The dashboard's KPI cards may use compact display units (for example, $10M and 2M). The table above records the more precise totals shown by the underlying report data.*
+
+### Report Components
+
+| Dashboard component | What it shows |
+|---|---|
+| KPI cards | Total Sales, Profit Margin, Total Orders, Total Profit, and Average Order Value |
+| Monthly Sales Trend | Sales movement over the reporting period |
+| Regional Sales Performance | Sales comparison across five regions |
+| Product-wise Sales | Revenue contribution by product |
+| Payment Distribution | Sales distribution across payment methods |
+| Salesperson Performance | Salesperson-level orders, profit, sales, and profit margin |
+| Interactive slicers | Date, City, Region, Category, and Customer Type |
 
 ## Dataset
-**File:** `Retail_Sales_Analysis_Dataset.csv`  
-**Rows:** 10,000 transactions  
-**Columns:** 17  
-**Date range:** January 1, 2023 – June 30, 2025
 
-### Fields
-| Column | Description |
+**File:** `Dataset/Retail_Sales_Analysis_Dataset.csv`
+
+| Dataset detail | Value |
+|---|---:|
+| Records | 10,000 transactions |
+| Columns | 17 |
+| Reporting period | 1 January 2023 – 30 June 2025 |
+| Regions | 5 |
+| Product categories | 3 |
+| Products | 13 |
+| Customer types | 3 |
+| Payment methods | 5 |
+| Salespeople | 8 |
+
+### Data Dictionary
+
+| Field | Description |
 |---|---|
-| `Order_ID` | Unique order/transaction identifier |
-| `Order_Date` | Date of transaction |
+| `Order_ID` | Unique order identifier |
+| `Order_Date` | Transaction date |
 | `Customer_ID` | Customer identifier |
 | `Customer_Type` | Retail, Wholesale, or Corporate |
 | `Region` | Sales region |
 | `City` | City associated with the transaction |
-| `Store_Location` | Store name/location |
+| `Store_Location` | Store location |
 | `Category` | Product category |
 | `Product` | Product name |
-| `Quantity` | Units sold |
-| `Unit_Price` | Unit price before discount |
-| `Discount` | Discount rate applied (decimal, e.g. 0.10 = 10%) |
+| `Quantity` | Units purchased |
+| `Unit_Price` | Price per unit before discount |
+| `Discount` | Discount rate stored as a decimal (for example, `0.10` = 10%) |
 | `Sales` | Revenue after discount |
 | `Cost` | Estimated product cost |
-| `Profit` | Sales minus cost |
-| `Payment_Method` | Payment method |
+| `Profit` | Sales less cost |
+| `Payment_Method` | Payment method used |
 | `Salesperson` | Sales representative |
 
-## Dashboard Goal
-Create a single-page dashboard that answers:
-- How much revenue and profit did the business generate?
-- What is the profit margin and average order value?
-- How are sales and profit trending over time?
-- Which regions and products contribute most to sales?
-- Which payment methods are most commonly used?
-- Which salespeople perform best?
-- How do results change by date, region, product, customer type, and location?
+## Data Model & Measures
 
-## Planned One-Page Layout
-```text
-┌────────────────┬──────────────────────────────────────────────────────────────┐
-│ Blue filter    │ Retail Sales Dashboard                     Date range         │
-│ sidebar       ├──────────────────────────────────────────────────────────────┤
-│ Region        │ Total Sales | Total Profit | Margin | Orders | Avg Order Value│
-│ Category      ├──────────────────────────────────────┬───────────────────────┤
-│ Product       │ Monthly Sales & Profit Trend         │ Sales by Region       │
-│ Customer Type ├───────────────────────────┬──────────┴───────────────────────┤
-│ City/Location │ Product Sales             │ Payment Method | Salesperson Tbl │
-└────────────────┴───────────────────────────┴─────────────────────────────────┘
+The report uses a sales fact table and a dedicated calendar table for time-based analysis.
+
+- **Fact table:** `Fact_Retail_Sales`
+- **Date table:** `Dim_Date`
+- **Relationship:** `Dim_Date[Date]` → `Fact_Retail_Sales[Order_Date]` (one-to-many, single-direction filtering)
+- **Measures table:** `DAX Measures`
+
+Core DAX measures:
+
+```dax
+Total Sales =
+SUM(Fact_Retail_Sales[Sales])
+
+Total Profit =
+SUM(Fact_Retail_Sales[Profit])
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Total Orders =
+DISTINCTCOUNT(Fact_Retail_Sales[Order_ID])
+
+Average Order Value =
+DIVIDE([Total Sales], [Total Orders], 0)
 ```
 
-## Build Plan
+## Tools & Techniques
 
-### Phase 1 — Import and inspect
-1. Import the CSV into Power BI Desktop.
-2. Review column names, data types, row count, and distinct values.
-3. Confirm `Order_ID` uniqueness and check for blanks/errors.
+- **Power BI Desktop** — report development and interactive visualization
+- **Power Query** — data import, profiling, type handling, and preparation
+- **DAX** — KPI calculations and business measures
+- **Data modeling** — fact table, calendar table, and date relationship
+- **Data visualization** — KPI cards, trend chart, horizontal bar charts, donut chart, and performance table
 
-### Phase 2 — Power Query cleaning
-1. Set `Order_Date` to Date.
-2. Set quantity to Whole Number and monetary fields to Decimal Number.
-3. Confirm `Discount` is a decimal percentage and format it as Percentage later.
-4. Check missing values, duplicates, invalid values, and category spelling consistency.
-5. Keep a clean fact table named `FactSales`.
+## Repository Structure
 
-### Phase 3 — Data model
-1. Create a calendar table (`DimDate`) covering the dataset date range.
-2. Add Year, Quarter, Month Number, Month Name, and Year-Month fields.
-3. Sort Month Name by Month Number and Year-Month chronologically.
-4. Relate `DimDate[Date]` to `FactSales[Order_Date]` (one-to-many, single direction).
-5. Use the fact table fields for the remaining slicers unless additional dimensions are needed.
-
-### Phase 4 — DAX measures
-Create and validate these measures:
-- Total Sales
-- Total Profit
-- Profit Margin %
-- Total Orders (distinct Order_ID)
-- Average Order Value
-- Total Quantity
-- Sales by Month
-- Profit by Month
-
-### Phase 5 — Build visuals
-1. KPI cards: Sales, Profit, Profit Margin, Orders, Average Order Value.
-2. Line/area chart: monthly Sales and Profit trend.
-3. Horizontal bar chart: Sales by Region.
-4. Horizontal bar chart: Sales by Product.
-5. Donut chart: Sales by Payment Method.
-6. Matrix/table: Salesperson, Sales, Profit, Profit Margin; include total row.
-
-### Phase 6 — Filters and interactions
-Add slicers to the left sidebar:
-- Region
-- Category or Product
-- Customer Type
-- City / Store Location
-- Date range (top-right)
-
-Check visual interactions so slicers and charts filter the full report as intended.
-
-### Phase 7 — Formatting and QA
-1. Match the reference: blue sidebar, white visual cards, subtle shadows/borders, clean spacing.
-2. Use consistent number formats (currency, percentage, compact units where appropriate).
-3. Add dashboard title and subtitle.
-4. Verify all measures against simple totals from the source data.
-5. Test slicers, date range, cross-filtering, sorting, and tooltip behavior.
-6. Save final `.pbix` and export a dashboard screenshot for the repository.
-
-## Suggested Repository Structure
 ```text
-Retail-Sales-Performance-Dashboard/
+Retail Sales Performance Dashboard/
+├── dashboard/
+│   └── RetailPulse.pbix
 ├── Dataset/
 │   └── Retail_Sales_Analysis_Dataset.csv
-├── PowerBI/
-│   └── Retail_Sales_Performance_Dashboard.pbix
-├── Screenshots/
-│   └── dashboard.png
+├── preview/
+│   ├── retail_logo.png
+│   └── Retail.png
 └── README.md
 ```
 
-## Tools
-- Power BI Desktop
-- Power Query (data cleaning)
-- DAX (measures and calculations)
-- CSV dataset
+## How to Use
 
-## Status
-- [x] Dataset prepared
-- [ ] Data inspection and cleaning
-- [ ] Date table and model
-- [ ] DAX measures
-- [ ] Visuals
-- [ ] Slicers and interactions
-- [ ] Final formatting and QA
-- [ ] Publish repository artifacts
+1. Clone or download this repository.
+2. Open `dashboard/RetailPulse.pbix` using Power BI Desktop.
+3. If Power BI prompts for the source file location, point it to `Dataset/Retail_Sales_Analysis_Dataset.csv`.
+4. Refresh the report if required.
+5. Use the slicers to explore performance by date, city, region, category, and customer type.
+
+## Project Status
+
+- [x] Synthetic retail dataset prepared
+- [x] Data imported and prepared in Power Query
+- [x] Date table and relationship created
+- [x] Core DAX measures created
+- [x] Single-page dashboard developed
+- [x] KPI cards and analytical visuals added
+- [x] Interactive slicers added
+- [x] Dashboard preview and Power BI file organized in the repository
+
+## Notes
+
+- All financial figures are expressed in the dataset's reporting currency and displayed with `$` formatting in the report.
+- The dataset is synthetic; results should be interpreted as a demonstration of analytical and dashboard-building skills, not as real-world business findings.
+- The report is intended as a portfolio project demonstrating data preparation, modeling, DAX, and Power BI visualization.
+
+**##👨‍💻 Author**
+**Yogesh Yadav**
+
+ Data Analyst | Power BI Developer | Python | SQL | Data Visualization

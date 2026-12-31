@@ -2,7 +2,13 @@
 
 An interactive, single-page Power BI dashboard built to explore retail sales, profitability, regional performance, product contribution, payment preferences, and salesperson results.
 
-> **Data disclaimer:** This project uses synthetic practice data created for portfolio and learning purposes. It does not represent an actual retailer or real customer transactions.
+
+![Power BI](https://img.shields.io/badge/Power_BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+![DAX](https://img.shields.io/badge/DAX-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+![Power Query](https://img.shields.io/badge/Power_Query-217346?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white)
+![Microsoft Excel](https://img.shields.io/badge/Excel-217346?style=for-the-badge&logo=microsoftexcel&logoColor=white)
+![Business Intelligence](https://img.shields.io/badge/Business%20Intelligence-1E3A8A?style=for-the-badge)
+
 
 ## Dashboard Preview
 
